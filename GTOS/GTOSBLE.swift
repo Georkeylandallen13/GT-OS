@@ -27,9 +27,9 @@ public enum GTOSUUID {
     /// Nordic UART. INFERRED for this model from a capture on a sibling
     /// device (ERun T100 on HryFine). Presence is proved at runtime or not
     /// at all, and a miss prints as a miss.
-    public static let nusService = CBUUID(string: "6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
-    public static let nusRX      = CBUUID(string: "6E400002-B5A3-F393-E0A9-E50E24DCCA9E") // phone to watch
-    public static let nusTX      = CBUUID(string: "6E400003-B5A3-F393-E0A9-E50E24DCCA9E") // watch to phone
+    public static let nusService = CBUUID(string: "6E400001-B5A3-F393-E0A9-E50E24DCCA9F")
+    public static let nusRX      = CBUUID(string: "6E400002-B5A3-F393-E0A9-E50E24DCCA9F") // phone to watch
+    public static let nusTX      = CBUUID(string: "6E400003-B5A3-F393-E0A9-E50E24DCCA9F") // watch to phone
 
     /// Standard SIG services. Read only, and named in the spec.
     public static let batteryService   = CBUUID(string: "180F")
@@ -52,8 +52,19 @@ public enum GTOSUUID {
         heartRateLocation
     ]
 
-    /// Services worth subscribing to for notifications.
-    public static let notifyAllowed: Set<CBUUID> = [nusTX, heartRateMeasure]
+    /// Vendor services confirmed on this exact watch by an nRF Connect dump.
+    public static let vendorFF10      = CBUUID(string: "0000FF10-0000-1000-8000-00805F9B34FB")
+    public static let vendorFFF1      = CBUUID(string: "0000FFF1-0000-1000-8000-00805F9B34FB")
+    public static let vendorFF12      = CBUUID(string: "0000FF12-0000-1000-8000-00805F9B34FB")
+    public static let vendorFF13      = CBUUID(string: "0000FF13-0000-1000-8000-00805F9B34FB")
+    public static let vendorFF14      = CBUUID(string: "0000FF14-0000-1000-8000-00805F9B34FB")
+    public static let vendorFF00      = CBUUID(string: "0000FF00-0000-1000-8000-00805F9B34FB")
+    public static let vendorFF01      = CBUUID(string: "0000FF01-0000-1000-8000-00805F9B34FB")
+    public static let vendorFF02      = CBUUID(string: "0000FF02-0000-1000-8000-00805F9B34FB")
+
+    /// Services worth subscribing to for notifications. These are the four
+    /// characteristics that carried a 0x2902 descriptor on the real device.
+    public static let notifyAllowed: Set<CBUUID> = [nusTX, heartRateMeasure, vendorFF14, vendorFF01]
 }
 
 // MARK: - Provenance
