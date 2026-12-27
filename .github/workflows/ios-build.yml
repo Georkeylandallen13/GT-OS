@@ -1,0 +1,80 @@
+name: iOS build
+
+# Unsigned builds only. No certificates, no passwords, no profiles in here.
+# A green run means the code compiles and links. It does not mean the app is
+# installed on a phone or that Bluetooth works.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build GTOS unsigned
+    runs-on: macos-14
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | head -20
+
+      - name: Show schemes in the project
+        run: |
+          mkdir -p logs
+          xcodebuild -project GTOS.xcodeproj -list 2>&1 | tee logs/00-schemes.txt
+
+      - name: Build for iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project GTOS.xcodeproj \
+            -scheme GTOS \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee logs/01-simulator-build.txt
+
+      - name: Build for a generic iOS device
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project GTOS.xcodeproj \
+            -scheme GTOS \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee logs/02-device-build.txt
+
+      - name: Collect warnings and errors
+        if: always()
+        run: |
+          grep -E "(error|warning): " logs/*.txt > logs/03-issues.txt || true
+          echo "lines: $(wc -l < logs/03-issues.txt)"
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: logs/
+          if-no-files-found: warn
+
+      - name: Upload simulator app bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTOS-simulator-app
+          path: build/Build/Products/Debug-iphonesimulator/GTOS.app
+          if-no-files-found: warn
